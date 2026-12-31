@@ -1,0 +1,11 @@
+{
+  "name": "دليل الغابة الشجرية | دليل السكان",
+  "short_name": "الغابة الشجرية",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f6f7f2",
+  "theme_color": "#166534",
+  "icons": []
+}

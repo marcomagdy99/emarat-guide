@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل السكان | خريطة العمارات والخدمات</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#166534" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="./style.css?v=8" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الشريط الجانبي (يمين على الديسك توب) -->
+    <aside id="sidebar" class="sidebar">
+      <header class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-info">
+            <span class="brand-badge">دليل مجتمعي غير رسمي</span>
+            <h1>دليل الغابة الشجرية</h1>
+            <p>حدائق أكتوبر • خريطة العمارات والخدمات</p>
+          </div>
+          <button id="refresh-btn" class="icon-btn" title="تحديث البيانات">↻</button>
+        </div>
+
+        <div class="search-wrap">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="ابحث برقم العمارة أو اسم الخدمة…"
+            autocomplete="off"
+          />
+          <div id="search-results" class="search-results hidden"></div>
+        </div>
+      </header>
+
+      <!-- المحتوى الرئيسي للشريط الجانبي -->
+      <div id="sidebar-home" class="sidebar-body">
+        <!-- عمارتي المحفوظة -->
+        <div id="my-building-card" class="card highlight-card hidden"></div>
+
+        <!-- بطاقات ترحيب سريعة -->
+        <div class="banner-strip">
+          <button class="banner-card" id="home-install-tip">
+            <span class="banner-ico" style="background:#dcfce7;color:#166534;">📲</span>
+            <div><strong>ثبّت الدليل</strong><small>أضفه لشاشة هاتفك للوصول السريع</small></div>
+          </button>
+          <button class="banner-card" id="open-resident-signup-btn">
+            <span class="banner-ico" style="background:#fef9c3;color:#854d0e;">📝</span>
+            <div><strong>جروب دليل السكان</strong><small>سجّل بياناتك (بدون كلمة سر) أو ادخل</small></div>
+          </button>
+        </div>
+
+        <!-- حالة المرافق -->
+        <section class="section">
+          <div class="section-head">
+            <h2>حالة المرافق الآن</h2>
+            <span class="hint">آخر بلاغات السكان</span>
+          </div>
+          <div class="utility-grid">
+            <button id="utility-water-btn" class="utility-btn water-card" data-type="water">
+              <span class="utility-icon-box" style="background:#dbeafe;color:#1d4ed8;">💧</span>
+              <div>
+                <strong>المياه</strong>
+                <small id="water-status-text">لا توجد بلاغات</small>
+              </div>
+            </button>
+            <button id="utility-power-btn" class="utility-btn power-card" data-type="power">
+              <span class="utility-icon-box" style="background:#fef3c7;color:#b45309;">⚡</span>
+              <div>
+                <strong>الكهرباء</strong>
+                <small id="power-status-text">لا توجد بلاغات</small>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- صور السكان -->
+        <section class="section">
+          <div class="section-head">
+            <h2>صور السكان</h2>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button id="home-add-photo-btn" class="link-btn">+ أضف صورة</button>
+              <button id="home-all-photos-btn" class="link-btn">عرض الكل</button>
+            </div>
+          </div>
+          <div class="card" style="padding:10px;">
+            <div class="hint" id="home-photos-count" style="margin-bottom:6px;">0 صورة من 0 عمارة</div>
+            <div id="home-photos-strip" class="photo-strip" style="margin-top:0;"></div>
+          </div>
+        </section>
+
+        <!-- أقسام سريعة بأيقونات منظمة -->
+        <section class="section">
+          <div class="section-head">
+            <h2>أقسام الدليل</h2>
+          </div>
+          <div class="quick-grid">
+            <button id="open-transit-btn" class="quick-btn"><span class="q-ico" style="background:#e0f2fe;">🚌</span><small>المواصلات</small></button>
+            <button id="open-shops-btn" class="quick-btn"><span class="q-ico" style="background:#fce7f3;">🛍️</span><small>محلات قريبة</small></button>
+            <button class="quick-btn" data-scroll="news-section"><span class="q-ico" style="background:#fef9c3;">📰</span><small>الأخبار</small></button>
+            <button id="open-checklist-btn" class="quick-btn"><span class="q-ico" style="background:#dcfce7;">📋</span><small>استلام الشقة</small></button>
+            <button id="open-calc-btn" class="quick-btn"><span class="q-ico" style="background:#ede9fe;">🧮</span><small>احسب الكميات</small></button>
+            <button id="open-complaint-btn" class="quick-btn"><span class="q-ico" style="background:#fee2e2;">📝</span><small>شكوى جاهزة</small></button>
+            <button id="open-pros-btn" class="quick-btn"><span class="q-ico" style="background:#ffedd5;">🧰</span><small>الفنيون</small></button>
+            <button id="open-groups-btn" class="quick-btn"><span class="q-ico" style="background:#ccfbf1;">💬</span><small>الجروبات</small></button>
+            <button id="open-rights-btn" class="quick-btn"><span class="q-ico" style="background:#e2e8f0;">⚖️</span><small>حقك وواجبك</small></button>
+            <button id="open-purchase-btn" class="quick-btn"><span class="q-ico" style="background:#f3e8ff;">🛒</span><small>ترتيب الشراء</small></button>
+            <button id="open-community-hub-btn" class="quick-btn"><span class="q-ico" style="background:#dcfce7;">👥</span><small>السكان</small></button>
+            <button id="toggle-night-btn" class="quick-btn"><span class="q-ico" style="background:#1e293b;color:#fde047;">🌙</span><small>المنطقة بتنوّر</small></button>
+          </div>
+          <div class="mini-links-row">
+            <button id="open-furniture-btn" class="secondary-btn">🛋️ أفكار لشقتك</button>
+            <button id="open-groupbuy-btn" class="secondary-btn">🤝 اشترِ مع جيرانك</button>
+            <button id="open-share-btn" class="secondary-btn">📤 شارك الدليل</button>
+          </div>
+          <div class="mini-links-row">
+            <button id="show-buildings-btn" class="secondary-btn">🏢 كل المجموعات (810)</button>
+            <button class="secondary-btn" data-scroll="services-section">🏫 الخدمات</button>
+            <button class="secondary-btn" data-scroll="emergency-section">🚑 الطوارئ</button>
+          </div>
+        </section>
+
+        <!-- قائمة العمارات (تظهر/تختفي) -->
+        <section id="buildings-section" class="section hidden">
+          <div class="section-head">
+            <h2>العمارات المتاحة على الخريطة</h2>
+            <button id="hide-buildings-btn" class="link-btn">إخفاء</button>
+          </div>
+          <div id="buildings-list" class="chip-list"></div>
+        </section>
+
+        <!-- الأخبار -->
+        <section id="news-section" class="section">
+          <div class="section-head">
+            <h2>آخر الأخبار والتنبيهات</h2>
+            <span class="count-pill" id="news-count">0</span>
+          </div>
+          <div id="news-list" class="stack-list"></div>
+        </section>
+
+        <!-- كلام السكان -->
+        <section id="community-section" class="section">
+          <div class="section-head">
+            <h2>ماذا يقول الجيران؟</h2>
+          </div>
+          <form id="post-form" class="card form-card">
+            <input type="text" id="post-author" placeholder="اسمك (مثال: أحمد - عمارة 12)" required />
+            <textarea id="post-text" rows="2" placeholder="اكتب سؤالًا أو خبرًا يفيد جيرانك…" required></textarea>
+            <button type="submit" class="primary-btn">نشر للجيران</button>
+          </form>
+          <div id="posts-list" class="stack-list"></div>
+        </section>
+
+        <!-- الفنيون والخدمات -->
+        <section id="techs-section" class="section">
+          <div class="section-head">
+            <h2>الفنيون والمحلات</h2>
+            <button id="open-register-pro-btn" class="link-btn">+ سجّل فنيًا / محلًا</button>
+          </div>
+          <div id="techs-list" class="stack-list"></div>
+        </section>
+
+        <!-- الخدمات في المخطط -->
+        <section id="services-section" class="section">
+          <div class="section-head">
+            <h2>الخدمات في المخطط</h2>
+            <span class="hint">اضغط للتركيز على الخريطة</span>
+          </div>
+          <div id="services-list" class="stack-list"></div>
+        </section>
+
+        <!-- أرقام الطوارئ -->
+        <section id="emergency-section" class="section">
+          <div class="section-head">
+            <h2>أرقام الطوارئ</h2>
+          </div>
+          <div id="emergency-list" class="emergency-grid"></div>
+        </section>
+
+        <footer class="sidebar-footer">
+          <p>دليل مجتمعي تجريبي قابل للتعديل الكامل من ملف <code>data.js</code>.</p>
+          <p>البيانات والبلاغات محفوظة محليًا في المتصفح (<code>localStorage</code>).</p>
+          <button id="open-admin-btn" class="link-btn" style="margin-top:6px;">⚙️ لوحة الإدارة الخاصة</button>
+        </footer>
+      </div>
+
+      <!-- لوحة تفاصيل العمارة -->
+      <div id="sidebar-detail" class="sidebar-body hidden"></div>
+    </aside>
+
+    <!-- منطقة الخريطة -->
+    <main class="map-area">
+      <div class="filter-bar" id="filter-bar">
+        <button class="filter-pill active" data-filter="all">الكل</button>
+        <button class="filter-pill" data-filter="building">🏢 العمارات</button>
+        <button class="filter-pill" data-filter="outage">⚠️ المياه والكهرباء</button>
+        <button class="filter-pill" data-filter="service">🏫 الخدمات</button>
+        <button class="filter-pill" data-filter="tech">🔧 الفنيون</button>
+        <button class="filter-pill" data-filter="transport">🚌 المواصلات</button>
+      </div>
+
+      <div id="map"></div>
+      <div id="map3d" class="hidden"></div>
+
+      <div class="map-controls">
+        <button id="toggle-3d-btn" class="ctrl-btn" title="عرض ثلاثي الأبعاد حقيقي">🧊 عرض 3D</button>
+        <button id="toggle-satellite-btn" class="ctrl-btn" title="تبديل القمر الصناعي">🛰️ قمر صناعي</button>
+        <button id="locate-btn" class="ctrl-btn" title="موقعي الحالي">📍 موقعي</button>
+        <button id="fit-all-btn" class="ctrl-btn" title="عرض المنطقة كاملة">⤢ الكل</button>
+        <button id="zoom-in-btn" class="ctrl-btn sq" title="تكبير">+</button>
+        <button id="zoom-out-btn" class="ctrl-btn sq" title="تصغير">−</button>
+      </div>
+
+      <div id="toast" class="toast hidden"></div>
+    </main>
+  </div>
+
+  <!-- شريط تنقل سفلي للموبايل -->
+  <nav class="mobile-nav">
+    <button class="mobile-tab active" data-tab="home">🏠<small>الرئيسية</small></button>
+    <button class="mobile-tab" data-tab="map">🗺️<small>الخريطة</small></button>
+    <button class="mobile-tab" data-tab="techs">🔧<small>الفنيون</small></button>
+    <button class="mobile-tab" data-tab="community">💬<small>السكان</small></button>
+    <button class="mobile-tab" data-tab="emergency">🚑<small>الطوارئ</small></button>
+  </nav>
+
+  <!-- نافذة الأدوات التفاعلية (المجموعة 2) -->
+  <div id="tool-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="tool-modal-title"></h2>
+        <button id="tool-modal-close" class="secondary-btn">✕ إغلاق</button>
+      </div>
+      <div id="tool-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="./data.js?v=12"></script>
+  <script src="./app.js?v=11"></script>
+  <script src="./tools.js?v=3"></script>
+  <script src="./community.js?v=10"></script>
+  <script src="./map3d.js?v=3"></script>
+  <script src="./admin_extras.js?v=7"></script>
+  <script src="./extras2.js?v=9"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    }
+  </script>
+</body>
+</html>
