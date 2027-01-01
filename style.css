@@ -1575,25 +1575,39 @@ body.night-mode #map {
 }
 
 .group-marker {
-  background: rgba(22, 101, 52, 0.94);
-  color: #fff;
-  border: 2px solid #fff;
+  background: rgba(255, 255, 255, 0.94);
+  color: #14532d;
+  border: 1.5px solid #166534;
   border-radius: 10px;
-  padding: 4px 8px;
+  padding: 2px 7px;
   font-family: "Cairo", sans-serif;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
   white-space: nowrap;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  line-height: 1.15;
+}
+
+.group-marker .gm-range {
+  font-size: 9px;
+  color: #475569;
+  font-weight: 700;
   direction: ltr;
   unicode-bidi: isolate;
 }
 
 .group-marker.has-outage {
-  background: #dc2626;
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+.group-marker.has-outage .gm-range {
+  color: #b91c1c;
 }
 
 .zone-label {

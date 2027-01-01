@@ -65,9 +65,59 @@ const satLayer = L.tileLayer(
 );
 
 const roadsLayer = L.layerGroup().addTo(map);
+const zonesLayer = L.layerGroup().addTo(map);
 const footprintsLayer = L.layerGroup().addTo(map);
 const focusLayer = L.layerGroup().addTo(map);
 const markersLayer = L.layerGroup().addTo(map);
+
+// ألوان باستيل معمارية لحدود كل منطقة شركة (مستوحاة من خريطة المخطط)
+const ZONE_PALETTE = [
+  { fill: "#ecfdf5", stroke: "#16a34a" },
+  { fill: "#fefce8", stroke: "#ca8a04" },
+  { fill: "#eff6ff", stroke: "#2563eb" },
+  { fill: "#fdf2f8", stroke: "#db2777" },
+  { fill: "#fff7ed", stroke: "#ea580c" },
+  { fill: "#f5f3ff", stroke: "#7c3aed" }
+];
+
+function renderZoneBlocks() {
+  zonesLayer.clearLayers();
+  if (isSatellite) return;
+
+  GROUPS.forEach((g, idx) => {
+    const blds = BUILDINGS.filter((b) => b.groupId === g.id);
+    if (blds.length === 0) return;
+    let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+    blds.forEach((b) => {
+      if (b.lat < minLat) minLat = b.lat;
+      if (b.lat > maxLat) maxLat = b.lat;
+      if (b.lng < minLng) minLng = b.lng;
+      if (b.lng > maxLng) maxLng = b.lng;
+    });
+    const padLat = 0.00018;
+    const padLng = 0.00022;
+    const pal = ZONE_PALETTE[idx % ZONE_PALETTE.length];
+
+    L.rectangle(
+      [
+        [minLat - padLat, minLng - padLng],
+        [maxLat + padLat, maxLng + padLng]
+      ],
+      {
+        color: pal.stroke,
+        weight: 1.4,
+        opacity: 0.72,
+        fillColor: pal.fill,
+        fillOpacity: 0.78
+      }
+    )
+      .on("click", () => {
+        map.setView([g.lat, g.lng], 18);
+        showToast(`${g.name} — اضغط على رقم أي عمارة`);
+      })
+      .addTo(zonesLayer);
+  });
+}
 
 function renderRoadsAndZones() {
   roadsLayer.clearLayers();
@@ -139,8 +189,8 @@ function renderRoadsAndZones() {
         }
       }
 
-      // إظهار أسماء الطرق الرئيسية والمحاور مباشرة على الخريطة
-      if (road.type === "main" || road.type === "collector") {
+      // إظهار أسماء الطرق فقط عند التقريب أو للطرق المحيطية الرئيسية لتقليل الزحمة
+      if (road.type === "main" || (road.type === "collector" && map.getZoom() >= 16)) {
         const p1 = road.coords[0];
         const p2 = road.coords[1];
         const midLat = (p1[0] + p2[0]) / 2;
@@ -219,6 +269,7 @@ function renderFootprints() {
 }
 
 function renderMarkers() {
+  renderZoneBlocks();
   renderFootprints();
   markersLayer.clearLayers();
   const zoom = map.getZoom();
@@ -236,11 +287,12 @@ function renderMarkers() {
           }
         }
         const cls = groupHasOutage ? "group-marker has-outage" : "group-marker";
+        const shortName = g.contractor.length > 14 ? g.contractor.slice(0, 14) + "…" : g.contractor;
         const icon = L.divIcon({
           className: "",
-          html: `<div class="${cls}">${g.startId}–${g.endId}</div>`,
-          iconSize: [74, 28],
-          iconAnchor: [37, 14]
+          html: `<div class="${cls}"><span>${shortName}</span><span class="gm-range">${g.startId}–${g.endId}</span></div>`,
+          iconSize: [86, 32],
+          iconAnchor: [43, 16]
         });
         const marker = L.marker([g.lat, g.lng], { icon }).addTo(markersLayer);
         marker.on("click", () => {
