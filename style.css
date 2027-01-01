@@ -1429,7 +1429,7 @@ body.night-mode #map {
   background: rgba(241, 245, 249, 0.92);
   border-bottom: 2px solid #94a3b8;
   transform-origin: top center;
-  transform: rotateX(90deg);
+  transform: rotateX(-90deg);
   display: flex;
   align-items: center;
   justify-content: center;
