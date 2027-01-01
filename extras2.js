@@ -56,6 +56,9 @@ let groupBuyItems = loadJSON(EXTRAS2_KEYS.groupBuy, DEFAULT_GROUP_BUY);
 let groupBuyJoined = loadJSON(EXTRAS2_KEYS.groupBuyJoined, {});
 let activeFitRoom = "master";
 let selectedPieceIdx = -1;
+let fit3dMode = false;
+let fitRotX = 56;
+let fitRotZ = -24;
 
 // ============================================================
 // 1. أفكار لشقتك + هل يدخل الأثاث؟
@@ -104,15 +107,41 @@ function openFurnitureTool() {
       </div>`
       : `<div class="hint" style="text-align:center;">اضغط على أي قطعة فوق لتحريكها أو لفّها أو حذفها.</div>`;
 
-  openToolModal(
-    "🛋️ أفكار لشقتك — هل يدخل الأثاث؟",
-    `
-      <select id="fp-room-select" class="tool-input">${roomOpts}</select>
+  const stageHtml = fit3dMode
+    ? `
+      <div class="fit-3d-stage" id="fit-3d-stage">
+        <div class="fit-3d-room" id="fit-3d-room" style="width:${svgW}px;height:${svgH}px;transform:rotateX(${fitRotX}deg) rotateZ(${fitRotZ}deg);">
+          <div class="fit-3d-wall-back">${r.name} • ${(r.w / 100).toFixed(2)}×${(r.h / 100).toFixed(2)} م</div>
+          <div class="fit-3d-wall-side"></div>
+          ${pieces
+            .map((pc, i) => {
+              const fits = pc.x >= 0 && pc.y >= 0 && pc.x + pc.w <= r.w && pc.y + pc.h <= r.h;
+              const cls = `fit-3d-piece${i === selectedPieceIdx ? " selected" : ""}${!fits ? " out" : ""}`;
+              return `<div class="${cls}" data-fp-idx="${i}" style="left:${pc.x * scale}px;top:${pc.y * scale}px;width:${pc.w * scale}px;height:${pc.h * scale}px;">${pc.name}</div>`;
+            })
+            .join("")}
+        </div>
+      </div>
+      <div class="preset-row" style="margin-top:0;">
+        <button class="preset-btn" data-f3d="56,-24">منظور 3D</button>
+        <button class="preset-btn" data-f3d="0,0">من فوق</button>
+        <button class="preset-btn" data-f3d="68,0">من الأمام</button>
+      </div>`
+    : `
       <div class="fit-stage">
         <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="background:#fff;border:2px solid #166534;border-radius:8px;max-width:100%;height:auto;">
           ${rectsHtml}
         </svg>
+      </div>`;
+
+  openToolModal(
+    "🛋️ أفكار لشقتك — هل يدخل الأثاث؟",
+    `
+      <div style="display:flex;gap:6px;align-items:center;">
+        <select id="fp-room-select" class="tool-input" style="flex:1;">${roomOpts}</select>
+        <button class="${fit3dMode ? "primary-btn" : "secondary-btn"}" id="fp-toggle-3d" style="white-space:nowrap;">${fit3dMode ? "📐 عرض 2D" : "🧊 عرض 3D"}</button>
       </div>
+      ${stageHtml}
       ${selControls}
       <div class="chip-list">${presetBtns}</div>
       <form id="fp-custom-form" class="tool-btn-row" style="grid-template-columns:1.4fr 1fr 1fr auto;gap:5px;margin-top:4px;">
@@ -131,6 +160,44 @@ function openFurnitureTool() {
     selectedPieceIdx = -1;
     openFurnitureTool();
   });
+
+  document.getElementById("fp-toggle-3d").addEventListener("click", () => {
+    fit3dMode = !fit3dMode;
+    openFurnitureTool();
+  });
+
+  if (fit3dMode) {
+    const st = document.getElementById("fit-3d-stage");
+    const rm = document.getElementById("fit-3d-room");
+    let drag = false;
+    let sx = 0;
+    let sy = 0;
+    st.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("[data-fp-idx]")) return;
+      drag = true;
+      sx = e.clientX;
+      sy = e.clientY;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!drag || !rm) return;
+      fitRotZ = fitRotZ + (e.clientX - sx) * 0.5;
+      fitRotX = Math.max(0, Math.min(78, fitRotX - (e.clientY - sy) * 0.4));
+      sx = e.clientX;
+      sy = e.clientY;
+      rm.style.transform = `rotateX(${fitRotX}deg) rotateZ(${fitRotZ}deg)`;
+    });
+    window.addEventListener("pointerup", () => {
+      drag = false;
+    });
+    body.querySelectorAll("[data-f3d]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [rx, rz] = btn.dataset.f3d.split(",").map(Number);
+        fitRotX = rx;
+        fitRotZ = rz;
+        if (rm) rm.style.transform = `rotateX(${fitRotX}deg) rotateZ(${fitRotZ}deg)`;
+      });
+    });
+  }
 
   body.querySelectorAll("[data-fp-add]").forEach((btn) => {
     btn.addEventListener("click", () => {
