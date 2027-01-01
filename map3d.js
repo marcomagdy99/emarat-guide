@@ -7,16 +7,27 @@ let map3d = null;
 let is3dMode = false;
 
 function buildBuildingFootprint(b) {
-  // أبعاد تقريبية لعمارة 4 شقق في الدور
-  const dLat = 0.000105;
-  const dLng = 0.000145;
-  return [
-    [b.lng - dLng, b.lat - dLat],
-    [b.lng + dLng, b.lat - dLat],
-    [b.lng + dLng, b.lat + dLat],
-    [b.lng - dLng, b.lat + dLat],
-    [b.lng - dLng, b.lat - dLat]
+  // مسقط معماري حقيقي بشكل H (عمارة 4 شقق مع فتحة السلم والمدخل الأمامي والخلفي)
+  const dy = 0.000108;
+  const dx = 0.000150;
+  const nw = 0.000038;
+  const nd = 0.000032;
+  const ring = [
+    [b.lng - dx, b.lat + dy],
+    [b.lng - nw, b.lat + dy],
+    [b.lng - nw, b.lat + dy - nd],
+    [b.lng + nw, b.lat + dy - nd],
+    [b.lng + nw, b.lat + dy],
+    [b.lng + dx, b.lat + dy],
+    [b.lng + dx, b.lat - dy],
+    [b.lng + nw, b.lat - dy],
+    [b.lng + nw, b.lat - dy + nd],
+    [b.lng - nw, b.lat - dy + nd],
+    [b.lng - nw, b.lat - dy],
+    [b.lng - dx, b.lat - dy],
+    [b.lng - dx, b.lat + dy]
   ];
+  return ring;
 }
 
 function getBuildingsGeoJSON() {
@@ -25,7 +36,7 @@ function getBuildingsGeoJSON() {
     features: BUILDINGS.map((b) => {
       const st = getBuildingStatus(b.id);
       const hasOutage = st.water || st.power;
-      let color = "#0f766e";
+      let color = "#e6d5b8"; // لون عمارات الإسكان الاجتماعي البيج الواقعي
       if (currentBuildingId === b.id) color = "#facc15";
       else if (hasOutage) color = "#dc2626";
       else if (myBuildingId === b.id) color = "#f59e0b";
@@ -100,7 +111,7 @@ function initMap3D() {
           id: "bg",
           type: "background",
           paint: {
-            "background-color": nightMode ? "#0f172a" : "#e9efe4"
+            "background-color": nightMode ? "#0f172a" : "#eae6d8"
           }
         }
       ]

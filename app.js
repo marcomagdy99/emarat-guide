@@ -228,41 +228,74 @@ function getBuildingStatus(id) {
 
 const DEFAULT_POSTS_VERSION = true;
 
+// مسقط عمارة الإسكان الاجتماعي (شكل H مع فتحة سلم ومدخل أمامي وخلفي)
+function getBuildingHShape(b) {
+  const lat = b.lat;
+  const lng = b.lng;
+  const dy = 0.000108;
+  const dx = 0.000150;
+  const nw = 0.000038; // عرض فتحة السلم الوسطى
+  const nd = 0.000032; // عمق التجويف
+  return [
+    [lat + dy, lng - dx],
+    [lat + dy, lng - nw],
+    [lat + dy - nd, lng - nw],
+    [lat + dy - nd, lng + nw],
+    [lat + dy, lng + nw],
+    [lat + dy, lng + dx],
+    [lat - dy, lng + dx],
+    [lat - dy, lng + nw],
+    [lat - dy + nd, lng + nw],
+    [lat - dy + nd, lng - nw],
+    [lat - dy, lng - nw],
+    [lat - dy, lng - dx]
+  ];
+}
+
 function renderFootprints() {
   footprintsLayer.clearLayers();
-  const dLat = 0.000105;
-  const dLng = 0.000145;
   BUILDINGS.forEach((b) => {
     const st = getBuildingStatus(b.id);
     const hasOutage = st.water || st.power;
-    let fill = "#ffffff";
-    let stroke = "#9cb3a0";
+    let fill = "#f3e5cc"; // لون واجهات الإسكان الاجتماعي البيج الدافئ
+    let stroke = "#8c6d46";
     if (currentBuildingId === b.id) {
       fill = "#facc15";
-      stroke = "#111827";
+      stroke = "#0f172a";
     } else if (hasOutage) {
       fill = "#fca5a5";
-      stroke = "#dc2626";
+      stroke = "#b91c1c";
     } else if (myBuildingId === b.id) {
       fill = "#fde68a";
-      stroke = "#d97706";
-    } else if (b.lit) {
-      fill = "#e6f4ea";
-      stroke = "#166534";
+      stroke = "#b45309";
+    } else if (nightMode && b.lit) {
+      fill = "#fbbf24";
+      stroke = "#92400e";
+    } else if (nightMode) {
+      fill = "#334155";
+      stroke = "#1e293b";
     }
 
-    L.rectangle(
-      [
-        [b.lat - dLat, b.lng - dLng],
-        [b.lat + dLat, b.lng + dLng]
-      ],
-      {
-        color: stroke,
-        weight: currentBuildingId === b.id ? 2 : 1,
-        fillColor: fill,
-        fillOpacity: 0.95
-      }
-    )
+    const shape = getBuildingHShape(b);
+    // ظل أرضي خفيف لإبراز بروز العمارة
+    if (!isSatellite) {
+      L.polygon(
+        shape.map((p) => [p[0] - 0.000024, p[1] + 0.000028]),
+        {
+          stroke: false,
+          fillColor: nightMode ? "#020617" : "#64748b",
+          fillOpacity: nightMode ? 0.55 : 0.24,
+          interactive: false
+        }
+      ).addTo(footprintsLayer);
+    }
+
+    L.polygon(shape, {
+      color: stroke,
+      weight: currentBuildingId === b.id ? 2.2 : 1.1,
+      fillColor: fill,
+      fillOpacity: 0.98
+    })
       .on("click", () => openBuildingDetail(b.id))
       .addTo(footprintsLayer);
   });
