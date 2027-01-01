@@ -71,16 +71,7 @@ const footprintsLayer = L.layerGroup().addTo(map);
 const focusLayer = L.layerGroup().addTo(map);
 const markersLayer = L.layerGroup().addTo(map);
 
-// ألوان باستيل معمارية لحدود كل منطقة شركة (مستوحاة من خريطة المخطط)
-const ZONE_PALETTE = [
-  { fill: "#ecfdf5", stroke: "#16a34a" },
-  { fill: "#fefce8", stroke: "#ca8a04" },
-  { fill: "#eff6ff", stroke: "#2563eb" },
-  { fill: "#fdf2f8", stroke: "#db2777" },
-  { fill: "#fff7ed", stroke: "#ea580c" },
-  { fill: "#f5f3ff", stroke: "#7c3aed" }
-];
-
+// أرضيات البلوكات المعمارية (رملي دافئ + عشب أخضر + أشجار تلقائية داخل كل فناء)
 function renderZoneBlocks() {
   zonesLayer.clearLayers();
   if (isSatellite) return;
@@ -95,21 +86,21 @@ function renderZoneBlocks() {
       if (b.lng < minLng) minLng = b.lng;
       if (b.lng > maxLng) maxLng = b.lng;
     });
-    const padLat = 0.00018;
-    const padLng = 0.00022;
-    const pal = ZONE_PALETTE[idx % ZONE_PALETTE.length];
+    const padLat = 0.00024;
+    const padLng = 0.00028;
 
+    // الرصيف الخارجي + أرضية البلوك الكريمي الدافية
     L.rectangle(
       [
         [minLat - padLat, minLng - padLng],
         [maxLat + padLat, maxLng + padLng]
       ],
       {
-        color: pal.stroke,
-        weight: 1.4,
-        opacity: 0.72,
-        fillColor: pal.fill,
-        fillOpacity: 0.78
+        color: "#cfc5aa",
+        weight: 2,
+        opacity: 1,
+        fillColor: nightMode ? "#1e293b" : "#efe9d8",
+        fillOpacity: 1
       }
     )
       .on("click", () => {
@@ -117,6 +108,50 @@ function renderZoneBlocks() {
         showToast(`${g.name} — اضغط على رقم أي عمارة`);
       })
       .addTo(zonesLayer);
+
+    // بقع عشب أخضر ناعمة وأشجار تجميلية داخل أفنية البلوك
+    if (!nightMode && map.getZoom() >= 15) {
+      blds.forEach((b, bi) => {
+        if (bi % 2 !== 0) return;
+        const tLat = b.lat + (bi % 4 === 0 ? 0.00014 : -0.00014);
+        const tLng = b.lng + (bi % 3 === 0 ? 0.00019 : -0.00019);
+        L.circle([tLat, tLng], {
+          radius: 9,
+          stroke: false,
+          fillColor: "#a8c686",
+          fillOpacity: 0.65,
+          interactive: false
+        }).addTo(zonesLayer);
+
+        if (map.getZoom() >= 16) {
+          // ظل الشجرة
+          L.circleMarker([tLat - 0.000018, tLng + 0.00002], {
+            radius: 5.5,
+            stroke: false,
+            fillColor: "#475569",
+            fillOpacity: 0.2,
+            interactive: false
+          }).addTo(zonesLayer);
+          // تاج الشجرة
+          L.circleMarker([tLat, tLng], {
+            radius: 5.5,
+            color: "#4d7c3f",
+            weight: 0.8,
+            fillColor: "#78a95d",
+            fillOpacity: 0.92,
+            interactive: false
+          }).addTo(zonesLayer);
+          // لمعة شمس فاتحة
+          L.circleMarker([tLat + 0.000015, tLng - 0.000015], {
+            radius: 2.6,
+            stroke: false,
+            fillColor: "#b7d996",
+            fillOpacity: 0.9,
+            interactive: false
+          }).addTo(zonesLayer);
+        }
+      });
+    }
   });
 }
 
@@ -179,31 +214,31 @@ function renderRoadsAndZones() {
             : { color: "#cbd5e1", weight: 2, opacity: 0.7 };
         L.polyline(road.coords, satStyle).bindTooltip(road.name, { sticky: true, direction: "top" }).addTo(roadsLayer);
       } else {
-        // رصيف خارجي
+        // رصيف كريمي خارجي
         const sidewalk =
           road.type === "main"
-            ? { color: "#d6d0c0", weight: 22, opacity: 1 }
+            ? { color: "#e5e0d3", weight: 28, opacity: 1 }
             : road.type === "collector"
-            ? { color: "#ded9cc", weight: 14, opacity: 1 }
-            : { color: "#e0dcd0", weight: 8, opacity: 1 };
+            ? { color: "#e5e0d3", weight: 20, opacity: 1 }
+            : { color: "#e9e4d7", weight: 10, opacity: 1 };
         L.polyline(road.coords, sidewalk).addTo(roadsLayer);
 
-        // طبقة الأسفلت
+        // طبقة الأسفلت الهادئ
         const asphalt =
           road.type === "main"
-            ? { color: "#475569", weight: 15, opacity: 1 }
+            ? { color: "#8c9298", weight: 21, opacity: 1 }
             : road.type === "collector"
-            ? { color: "#64748b", weight: 9.5, opacity: 1 }
-            : { color: "#94a3b8", weight: 4.5, opacity: 1 };
+            ? { color: "#9aa0a6", weight: 13.5, opacity: 1 }
+            : { color: "#b4b9be", weight: 6, opacity: 1 };
         L.polyline(road.coords, asphalt).bindTooltip(road.name, { sticky: true, direction: "top" }).addTo(roadsLayer);
 
         // خطوط الحارات البيضاء المتقطعة
         if (road.type === "main" || road.type === "collector") {
           L.polyline(road.coords, {
-            color: "#f8fafc",
-            weight: road.type === "main" ? 1.8 : 1.2,
-            dashArray: "8,8",
-            opacity: 0.92
+            color: "#ffffff",
+            weight: road.type === "main" ? 2 : 1.3,
+            dashArray: "9,9",
+            opacity: 0.9
           }).addTo(roadsLayer);
         }
       }
@@ -276,8 +311,8 @@ function renderFootprints() {
   BUILDINGS.forEach((b) => {
     const st = getBuildingStatus(b.id);
     const hasOutage = st.water || st.power;
-    let fill = "#f3e5cc"; // لون واجهات الإسكان الاجتماعي البيج الدافئ
-    let stroke = "#8c6d46";
+    let fill = "#f7efe2"; // سقف كريمي دافئ بحدود بنية ناعمة
+    let stroke = "#b09677";
     if (currentBuildingId === b.id) {
       fill = "#facc15";
       stroke = "#0f172a";
