@@ -32,6 +32,52 @@ const FIT_ROOMS = {
   balcony: { name: "البلكونة", w: 288, h: 125 }
 };
 
+const READY_DESIGNS = {
+  master: [
+    { name: "سرير كبير", w: 180, h: 200, x: 110, y: 20 },
+    { name: "دولاب", w: 220, h: 60, x: 90, y: 295 },
+    { name: "كومود", w: 50, h: 45, x: 52, y: 28 },
+    { name: "كومود", w: 50, h: 45, x: 298, y: 28 },
+    { name: "تسريحة", w: 110, h: 45, x: 265, y: 150 }
+  ],
+  bed2: [
+    { name: "سرير 1", w: 100, h: 190, x: 16, y: 20 },
+    { name: "سرير 2", w: 100, h: 190, x: 220, y: 20 },
+    { name: "دولاب", w: 160, h: 55, x: 90, y: 242 },
+    { name: "مكتب", w: 90, h: 50, x: 124, y: 24 }
+  ],
+  bed3: [
+    { name: "سرير 1", w: 100, h: 190, x: 16, y: 20 },
+    { name: "سرير 2", w: 100, h: 190, x: 220, y: 20 },
+    { name: "دولاب", w: 160, h: 55, x: 90, y: 240 }
+  ],
+  living: [
+    { name: "كنبة ركنة", w: 220, h: 90, x: 60, y: 186 },
+    { name: "ترابيزة", w: 100, h: 60, x: 120, y: 106 },
+    { name: "وحدة TV", w: 160, h: 42, x: 90, y: 14 }
+  ],
+  dining: [
+    { name: "سفرة 6 كراسي", w: 180, h: 90, x: 45, y: 110 },
+    { name: "بوفيه", w: 140, h: 45, x: 65, y: 18 }
+  ],
+  kitchen: [
+    { name: "بوتاجاز", w: 70, h: 60, x: 16, y: 16 },
+    { name: "حوض + رخامة", w: 130, h: 60, x: 96, y: 16 },
+    { name: "ثلاجة", w: 70, h: 70, x: 212, y: 124 },
+    { name: "غسالة", w: 60, h: 60, x: 16, y: 132 }
+  ],
+  bath: [
+    { name: "بانيو / شاور", w: 110, h: 80, x: 12, y: 12 },
+    { name: "حوض", w: 65, h: 45, x: 175, y: 18 },
+    { name: "تواليت", w: 50, h: 68, x: 182, y: 90 }
+  ],
+  balcony: [
+    { name: "ترابيزة صغيرة", w: 70, h: 70, x: 110, y: 26 },
+    { name: "كرسي 1", w: 52, h: 52, x: 38, y: 36 },
+    { name: "كرسي 2", w: 52, h: 52, x: 198, y: 36 }
+  ]
+};
+
 const FURNITURE_PRESETS = [
   { name: "سرير كبير", w: 180, h: 200 },
   { name: "سرير مفرد", w: 100, h: 190 },
@@ -139,7 +185,8 @@ function openFurnitureTool() {
     `
       <div style="display:flex;gap:6px;align-items:center;">
         <select id="fp-room-select" class="tool-input" style="flex:1;">${roomOpts}</select>
-        <button class="${fit3dMode ? "primary-btn" : "secondary-btn"}" id="fp-toggle-3d" style="white-space:nowrap;">${fit3dMode ? "📐 عرض 2D" : "🧊 عرض 3D"}</button>
+        <button class="secondary-btn" id="fp-ready-design" style="white-space:nowrap;">✨ تصميم جاهز</button>
+        <button class="${fit3dMode ? "primary-btn" : "secondary-btn"}" id="fp-toggle-3d" style="white-space:nowrap;">${fit3dMode ? "📐 2D" : "🧊 3D"}</button>
       </div>
       ${stageHtml}
       ${selControls}
@@ -164,6 +211,16 @@ function openFurnitureTool() {
   document.getElementById("fp-toggle-3d").addEventListener("click", () => {
     fit3dMode = !fit3dMode;
     openFurnitureTool();
+  });
+
+  document.getElementById("fp-ready-design").addEventListener("click", () => {
+    const preset = READY_DESIGNS[activeFitRoom] || [];
+    furniturePlan[activeFitRoom] = preset.map((p) => ({ ...p }));
+    selectedPieceIdx = -1;
+    fit3dMode = true;
+    saveJSON(EXTRAS2_KEYS.furniture, furniturePlan);
+    openFurnitureTool();
+    showToast("تم تطبيق تصميم 3D جاهز للغرفة");
   });
 
   if (fit3dMode) {

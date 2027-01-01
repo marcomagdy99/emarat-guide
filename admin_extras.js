@@ -319,6 +319,26 @@ function openAdminPanel() {
         <button type="submit" class="primary-btn">حفظ رابط الجروب</button>
       </form>
     `;
+  } else if (adminTab === "pending") {
+    const pending = typeof pendingPros !== "undefined" ? pendingPros : [];
+    tabHtml =
+      pending.length === 0
+        ? `<div class="hint">لا توجد طلبات فنيين أو محلات قيد المراجعة.</div>`
+        : pending
+            .map(
+              (p, i) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="item-title">${p.name} <span class="badge badge-primary">${p.type}</span></div>
+              <button class="mini-btn bad" data-del-pending="${i}">حذف</button>
+            </div>
+            <div class="item-meta">${p.job} • 📞 ${p.phone}${p.delivery ? " • يوصّل للمشروع" : ""}</div>
+            <div class="item-actions">
+              <button class="mini-btn ok" data-approve-pending="${i}">✓ قبول وإضافة للدليل</button>
+            </div>
+          </div>`
+            )
+            .join("");
   } else if (adminTab === "residents") {
     tabHtml =
       residentsList.length === 0
@@ -354,6 +374,7 @@ function openAdminPanel() {
       <div class="check-btns" style="margin-bottom:8px;flex-wrap:wrap;">
         <button class="mini-btn${adminTab === "news" ? " ok" : ""}" data-adm-tab="news">الأخبار</button>
         <button class="mini-btn${adminTab === "complaints" ? " ok" : ""}" data-adm-tab="complaints">شكاوى (${techComplaints.length})</button>
+        <button class="mini-btn${adminTab === "pending" ? " ok" : ""}" data-adm-tab="pending">طلبات الفنيين (${typeof pendingPros !== "undefined" ? pendingPros.length : 0})</button>
         <button class="mini-btn${adminTab === "residents" ? " ok" : ""}" data-adm-tab="residents">المسجلون (${residentsList.length})</button>
         <button class="mini-btn${adminTab === "groups" ? " ok" : ""}" data-adm-tab="groups">الجروبات</button>
         <button class="mini-btn${adminTab === "shops" ? " ok" : ""}" data-adm-tab="shops">المحلات</button>
@@ -406,6 +427,36 @@ function openAdminPanel() {
       residentsList.splice(Number(btn.dataset.delRes), 1);
       saveJSON(EXTRAS_KEYS.residents, residentsList);
       openAdminPanel();
+    });
+  });
+
+  body.querySelectorAll("[data-del-pending]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pendingPros.splice(Number(btn.dataset.delPending), 1);
+      saveJSON(EXTRAS2_KEYS.pendingPros, pendingPros);
+      openAdminPanel();
+    });
+  });
+
+  body.querySelectorAll("[data-approve-pending]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.approvePending);
+      const item = pendingPros[idx];
+      if (item) {
+        PROS_DIRECTORY.unshift({
+          id: item.id,
+          cat: item.type === "محل" ? "daily" : "tech",
+          name: item.name,
+          job: item.job,
+          phone: item.phone,
+          rating: "5.0",
+          verified: 4
+        });
+        pendingPros.splice(idx, 1);
+        saveJSON(EXTRAS2_KEYS.pendingPros, pendingPros);
+        showToast(`تم قبول ${item.name} وإضافته للدليل`);
+        openAdminPanel();
+      }
     });
   });
 

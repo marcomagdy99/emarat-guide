@@ -681,6 +681,21 @@ function makeWindows(count, side) {
   return html + `</div>`;
 }
 
+// بلكونات بارزة بأرقام الشقق الحقيقية (أمامي: يمين 1,5..21 | شمال 4,8..24 — خلفي: يمين 3,7..23 | شمال 2,6..22)
+function makeBalconies(isFront, hasShops, selApt) {
+  const floors = hasShops ? [6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 1];
+  let html = `<div class="balcony-grid">`;
+  floors.forEach((f) => {
+    const base = (f - 1) * 4;
+    const rightNum = isFront ? base + 1 : base + 3;
+    const leftNum = isFront ? base + 4 : base + 2;
+    html += `<div class="balcony-cell${leftNum === selApt ? " active" : ""}" data-balc-apt="${leftNum}">${leftNum}</div>`;
+    html += `<div class="stair-col"></div>`;
+    html += `<div class="balcony-cell${rightNum === selApt ? " active" : ""}" data-balc-apt="${rightNum}">${rightNum}</div>`;
+  });
+  return html + `</div>`;
+}
+
 function renderFloorPlanSvg(aptNum, building) {
   const floor = Math.ceil(aptNum / 4);
   const base = (floor - 1) * 4;
@@ -858,13 +873,13 @@ function openBuildingDetail(id) {
         <div class="sun-orb" id="sun-orb"></div>
         <div class="bldg-3d" id="bldg-3d" style="transform: rotateX(${rotX}deg) rotateY(${rotY}deg);">
           <div class="bldg-face face-front" data-face="south">
-            <span class="face-tag">قبلي (جنوب)</span>
-            ${makeWindows(b.hasShops ? 20 : 24, false)}
+            <span class="face-tag">أمامي (واجهة)</span>
+            ${makeBalconies(true, b.hasShops, selectedApt)}
             ${b.hasShops ? '<div class="shops-strip">محلات تجارية (الأرضي)</div>' : ""}
           </div>
           <div class="bldg-face face-back" data-face="north">
-            <span class="face-tag">بحري (شمال)</span>
-            ${makeWindows(b.hasShops ? 20 : 24, false)}
+            <span class="face-tag">خلفي (حديقة)</span>
+            ${makeBalconies(false, b.hasShops, selectedApt)}
             ${b.hasShops ? '<div class="shops-strip">محلات تجارية (الأرضي)</div>' : ""}
           </div>
           <div class="bldg-face face-right" data-face="east">
@@ -1090,12 +1105,22 @@ function openBuildingDetail(id) {
     document.querySelectorAll(".apt-btn").forEach((x) => {
       x.classList.toggle("active", Number(x.dataset.apt) === num);
     });
+    detail.querySelectorAll("[data-balc-apt]").forEach((el) => {
+      el.classList.toggle("active", Number(el.getAttribute("data-balc-apt")) === num);
+    });
     document.getElementById("floorplan-wrap").innerHTML = renderFloorPlanSvg(num, b);
     const ori = getApartmentOrientation(num, b);
     document.getElementById("orientation-result").innerHTML =
       `شقة ${num} (الدور ${ori.floor}): <span class="badge ${ori.badge}">${ori.label}</span>`;
     updateSunUI();
   }
+
+  detail.querySelectorAll("[data-balc-apt]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      selectApartment(Number(el.getAttribute("data-balc-apt")));
+    });
+  });
 
   // Drag to rotate 3D building
   const stage = document.getElementById("viewer-stage");
