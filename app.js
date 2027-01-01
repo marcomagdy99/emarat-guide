@@ -34,6 +34,7 @@ let deliveryInfo = loadJSON(STORAGE_KEYS.delivery, {});
 let buildingPhotos = loadJSON(STORAGE_KEYS.photos, {});
 let activeFilter = "all";
 let isSatellite = false;
+let nightMode = false;
 let currentBuildingId = null;
 let selectedApt = 1;
 let sunHour = 10;
