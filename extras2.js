@@ -20,12 +20,16 @@ let postReplies = loadJSON(EXTRAS2_KEYS.postReplies, {});
 let activePostTopic = "الكل";
 const POST_TOPICS = ["الكل", "مواصلات", "مرافق وخدمات", "استلام وتشطيب", "مفقودات", "طرق"];
 
+// المقاسات الحقيقية لشقة 90م² من المخطط المعماري المرفق
 const FIT_ROOMS = {
-  reception: { name: "الريسبشن", w: 500, h: 360 },
-  master: { name: "غرفة النوم الرئيسية", w: 400, h: 360 },
-  kids: { name: "غرفة الأطفال", w: 360, h: 320 },
-  kitchen: { name: "المطبخ", w: 300, h: 280 },
-  bath: { name: "الحمام", w: 220, h: 200 }
+  living: { name: "الريسبشن / المعيشة", w: 338, h: 298 },
+  dining: { name: "منطقة السفرة", w: 270, h: 310 },
+  master: { name: "غرفة النوم الرئيسية", w: 397, h: 373 },
+  bed2: { name: "غرفة نوم 2", w: 338, h: 311 },
+  bed3: { name: "غرفة نوم 3", w: 338, h: 310 },
+  kitchen: { name: "المطبخ", w: 297, h: 210 },
+  bath: { name: "الحمام", w: 258, h: 173 },
+  balcony: { name: "البلكونة", w: 288, h: 125 }
 };
 
 const FURNITURE_PRESETS = [
@@ -50,7 +54,7 @@ const DEFAULT_GROUP_BUY = [
 let furniturePlan = loadJSON(EXTRAS2_KEYS.furniture, {});
 let groupBuyItems = loadJSON(EXTRAS2_KEYS.groupBuy, DEFAULT_GROUP_BUY);
 let groupBuyJoined = loadJSON(EXTRAS2_KEYS.groupBuyJoined, {});
-let activeFitRoom = "reception";
+let activeFitRoom = "master";
 let selectedPieceIdx = -1;
 
 // ============================================================

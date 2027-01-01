@@ -93,13 +93,17 @@ const CHECKLIST_DATA = [
   }
 ];
 
+// المقاسات الحقيقية لشقة 90م² من المخطط المعماري المرفق
 const ROOM_PRESETS = {
   all: { name: "الشقة كاملة (90م²)", floor: 90, perimeter: 78, wallTile: 36, skirting: 62 },
-  reception: { name: "الريسبشن", floor: 24, perimeter: 22, wallTile: 0, skirting: 20 },
-  master: { name: "غرفة النوم الرئيسية", floor: 16, perimeter: 16, wallTile: 0, skirting: 15 },
-  kids: { name: "غرفة الأطفال", floor: 13, perimeter: 15, wallTile: 0, skirting: 14 },
-  kitchen: { name: "المطبخ", floor: 9, perimeter: 12, wallTile: 20, skirting: 0 },
-  bath: { name: "الحمام", floor: 6, perimeter: 10, wallTile: 16, skirting: 0 }
+  living: { name: "الريسبشن / المعيشة (3.38×2.98م)", floor: 10.1, perimeter: 12.7, wallTile: 0, skirting: 11.7 },
+  dining: { name: "منطقة السفرة (2.70×3.10م)", floor: 8.4, perimeter: 11.6, wallTile: 0, skirting: 10.6 },
+  master: { name: "غرفة النوم الرئيسية (3.97×3.73م)", floor: 14.8, perimeter: 15.4, wallTile: 0, skirting: 14.4 },
+  bed2: { name: "غرفة نوم 2 (3.38×3.11م)", floor: 10.5, perimeter: 13.0, wallTile: 0, skirting: 12.0 },
+  bed3: { name: "غرفة نوم 3 (3.38×3.10م)", floor: 10.5, perimeter: 13.0, wallTile: 0, skirting: 12.0 },
+  kitchen: { name: "المطبخ (2.97×2.10م)", floor: 6.2, perimeter: 10.1, wallTile: 20, skirting: 0 },
+  bath: { name: "الحمام (2.58×1.73م)", floor: 4.5, perimeter: 8.6, wallTile: 16, skirting: 0 },
+  balcony: { name: "البلكونة (2.88×1.25م)", floor: 3.6, perimeter: 8.3, wallTile: 0, skirting: 7.0 }
 };
 
 const COMPLAINT_TYPES = [
