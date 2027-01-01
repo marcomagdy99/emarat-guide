@@ -122,35 +122,51 @@ function renderZoneBlocks() {
 function renderRoadsAndZones() {
   roadsLayer.clearLayers();
 
-  // مناطق خضراء وحدائق
+  // مناطق خضراء وحدائق بحدود معمارية ناعمة
   if (typeof GREEN_AREAS !== "undefined") {
     GREEN_AREAS.forEach((area) => {
       L.polygon(area.coords, {
-        color: "#16a34a",
+        color: "#65a30d",
         weight: 1.5,
-        fillColor: "#22c55e",
-        fillOpacity: isSatellite ? 0.16 : 0.24
+        fillColor: "#bbf7d0",
+        fillOpacity: isSatellite ? 0.16 : 0.72
       })
         .bindTooltip(area.name, { sticky: true })
         .addTo(roadsLayer);
     });
   }
 
-  // أشجار تجميلية
+  // أشجار تجميلية بطبقات (ظل + تاج أخضر غامق + لمعة شمس فاتحة)
   if (typeof TREES !== "undefined") {
     TREES.forEach((pt) => {
+      if (!isSatellite) {
+        L.circleMarker([pt[0] - 0.000035, pt[1] + 0.00004], {
+          radius: 7.5,
+          stroke: false,
+          fillColor: nightMode ? "#020617" : "#475569",
+          fillOpacity: nightMode ? 0.5 : 0.2,
+          interactive: false
+        }).addTo(roadsLayer);
+      }
       L.circleMarker(pt, {
-        radius: 6,
-        color: "#15803d",
+        radius: 7,
+        color: "#14532d",
         weight: 1,
-        fillColor: "#4ade80",
-        fillOpacity: 0.78,
+        fillColor: "#15803d",
+        fillOpacity: 0.92,
+        interactive: false
+      }).addTo(roadsLayer);
+      L.circleMarker([pt[0] + 0.000022, pt[1] - 0.000022], {
+        radius: 3.5,
+        stroke: false,
+        fillColor: "#86efac",
+        fillOpacity: 0.9,
         interactive: false
       }).addTo(roadsLayer);
     });
   }
 
-  // رسم الطرق بشكل معماري مسطح ونظيف
+  // رسم الطرق بشكل معماري واقعي (رصيف + أسفلت + خطوط بيضاء متقطعة)
   if (typeof ROADS !== "undefined") {
     ROADS.forEach((road) => {
       if (isSatellite) {
@@ -162,29 +178,31 @@ function renderRoadsAndZones() {
             : { color: "#cbd5e1", weight: 2, opacity: 0.7 };
         L.polyline(road.coords, satStyle).bindTooltip(road.name, { sticky: true, direction: "top" }).addTo(roadsLayer);
       } else {
-        // طبقة الإسفلت السفلية
-        const casing =
+        // رصيف خارجي
+        const sidewalk =
           road.type === "main"
-            ? { color: "#b6c2b4", weight: 18, opacity: 1 }
+            ? { color: "#d6d0c0", weight: 22, opacity: 1 }
             : road.type === "collector"
-            ? { color: "#cbd5cb", weight: 12, opacity: 1 }
-            : { color: "#d7e0d7", weight: 6, opacity: 1 };
-        L.polyline(road.coords, casing).addTo(roadsLayer);
+            ? { color: "#ded9cc", weight: 14, opacity: 1 }
+            : { color: "#e0dcd0", weight: 8, opacity: 1 };
+        L.polyline(road.coords, sidewalk).addTo(roadsLayer);
 
-        const core =
+        // طبقة الأسفلت
+        const asphalt =
           road.type === "main"
-            ? { color: "#ffffff", weight: 13, opacity: 1 }
+            ? { color: "#475569", weight: 15, opacity: 1 }
             : road.type === "collector"
-            ? { color: "#f8faf7", weight: 8, opacity: 1 }
-            : { color: "#f1f5f0", weight: 3.5, opacity: 1 };
-        L.polyline(road.coords, core).bindTooltip(road.name, { sticky: true, direction: "top" }).addTo(roadsLayer);
+            ? { color: "#64748b", weight: 9.5, opacity: 1 }
+            : { color: "#94a3b8", weight: 4.5, opacity: 1 };
+        L.polyline(road.coords, asphalt).bindTooltip(road.name, { sticky: true, direction: "top" }).addTo(roadsLayer);
 
+        // خطوط الحارات البيضاء المتقطعة
         if (road.type === "main" || road.type === "collector") {
           L.polyline(road.coords, {
-            color: road.type === "main" ? "#94a398" : "#86a994",
-            weight: 1.5,
-            dashArray: "7,7",
-            opacity: 0.85
+            color: "#f8fafc",
+            weight: road.type === "main" ? 1.8 : 1.2,
+            dashArray: "8,8",
+            opacity: 0.92
           }).addTo(roadsLayer);
         }
       }

@@ -88,6 +88,26 @@ function getGreenGeoJSON() {
   };
 }
 
+function getTreesGeoJSON() {
+  const features = [];
+  if (typeof TREES === "undefined") return { type: "FeatureCollection", features };
+  const rLat = 0.00009;
+  const rLng = 0.00011;
+  TREES.forEach(([lat, lng]) => {
+    const ring = [];
+    for (let i = 0; i <= 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      ring.push([lng + Math.cos(a) * rLng, lat + Math.sin(a) * rLat]);
+    }
+    features.push({
+      type: "Feature",
+      properties: { height: 7.5, base: 1.8 },
+      geometry: { type: "Polygon", coordinates: [ring] }
+    });
+  });
+  return { type: "FeatureCollection", features };
+}
+
 function initMap3D() {
   if (map3d || typeof maplibregl === "undefined") return;
 
@@ -136,18 +156,43 @@ function initMap3D() {
         "line-color": [
           "match",
           ["get", "type"],
-          "main", "#ffffff",
-          "collector", "#f8faf7",
-          "#f1f5f0"
+          "main", "#475569",
+          "collector", "#64748b",
+          "#94a3b8"
         ],
         "line-width": [
           "match",
           ["get", "type"],
           "main", 14,
           "collector", 8,
-          3.5
+          4
         ],
         "line-opacity": 0.95
+      }
+    });
+    map3d.addLayer({
+      id: "roads-dash",
+      type: "line",
+      source: "roads",
+      filter: ["in", ["get", "type"], ["literal", ["main", "collector"]]],
+      paint: {
+        "line-color": "#f8fafc",
+        "line-width": 1.6,
+        "line-dasharray": [4, 4],
+        "line-opacity": 0.9
+      }
+    });
+
+    map3d.addSource("trees", { type: "geojson", data: getTreesGeoJSON() });
+    map3d.addLayer({
+      id: "trees-3d",
+      type: "fill-extrusion",
+      source: "trees",
+      paint: {
+        "fill-extrusion-color": "#16a34a",
+        "fill-extrusion-height": ["get", "height"],
+        "fill-extrusion-base": ["get", "base"],
+        "fill-extrusion-opacity": 0.9
       }
     });
 
